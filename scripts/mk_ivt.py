@@ -619,7 +619,8 @@ class IvtImage:
             set_le4(new_ivt, const.BOOT_CONFIG_WORD_OFFSET, boot_config_word)
 
             self.app.length = get_fileSize(self.app.file_name)
-            self.app.size = 0x40 + self.app.length
+            # BootROM code_length must be a multiple of 512 (as in u-boot s32ccimage)
+            self.app.size = 0x40 + align_n(self.app.length, 512)
             self.app.write = self.write_app
             self.bindList.append(self.app)
         

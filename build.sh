@@ -38,7 +38,7 @@ dd if=/media/armandorl/ubuntu/s32g2/zephyrproject/zephyr/build/zeus_ivt_image.qs
    of=zeus_serial_boot.bin \
    bs=1 \
    skip=$((0x01FFFC0)) \
-   count=$SIZE
+   count=$(( 0x40 + (SIZE + 511) / 512 * 512 ))
 
 dd if=/media/armandorl/ubuntu/s32g2/zephyrproject/zephyr/build/zeus_ivt_image.qspi \
    of=zeus_fip.bin \
@@ -46,6 +46,11 @@ dd if=/media/armandorl/ubuntu/s32g2/zephyrproject/zephyr/build/zeus_ivt_image.qs
    skip=$((0x400000)) \
    count=$((0x200000))
 
+# IVT + QSPI parameter block + DCD (flash 0x0 - 0xFFF)
+dd if=/media/armandorl/ubuntu/s32g2/zephyrproject/zephyr/build/zeus_ivt_image.qspi \
+   of=part_boot.bin \
+   bs=4096 \
+   count=1
 
 
 FLASHDIR=/mnt/c/Users/bardu/Documents/Programming/
@@ -56,6 +61,7 @@ cp build-zeus-boards/zephyr/zephyr.elf /mnt/c/tftpboot/
 cp zeus_serial_boot.bin  /mnt/c/tftpboot/
 cp build-zeus-boards/zephyr/zephyr.bin /mnt/c/tftpboot/
 cp zeus_fip.bin  /mnt/c/tftpboot/
+cp part_boot.bin /mnt/c/tftpboot/
 cp zeus_payload.sigblob /mnt/c/tftpboot/
 cp /media/armandorl/ubuntu/s32g2/linux/arch/arm64/boot/dts/freescale/s32g274a-zeus-flasher.dtb /mnt/c/tftpboot/
 cp /media/armandorl/ubuntu/s32g2/linux/arch/arm64/boot/Image /mnt/c/tftpboot/
